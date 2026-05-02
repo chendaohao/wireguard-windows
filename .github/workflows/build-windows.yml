@@ -1,0 +1,52 @@
+name: Build Windows Executable
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  release:
+    types: [created]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          mingw-w64 \
+          gcc \
+          make \
+          curl \
+          bsdtar \
+          libarchive-tools \
+          imagemagick
+
+    - name: Build
+      run: |
+        make all
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: wireguard-windows-executables
+        path: |
+          amd64/wireguard.exe
+          x86/wireguard.exe
+          arm64/wireguard.exe
+        if-no-files-found: error
+
+    - name: Upload release assets
+      if: github.event_name == 'release'
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          amd64/wireguard.exe
+          x86/wireguard.exe
+          arm64/wireguard.exe

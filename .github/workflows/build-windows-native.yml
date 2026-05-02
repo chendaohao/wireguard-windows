@@ -1,0 +1,47 @@
+name: Build Windows Executable (Native)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  release:
+    types: [created]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Build with build.bat
+      shell: cmd
+      run: |
+        build.bat
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: wireguard-windows-executables-native
+        path: |
+          amd64/wireguard.exe
+          x86/wireguard.exe
+          arm64/wireguard.exe
+          amd64/wg.exe
+          x86/wg.exe
+          arm64/wg.exe
+        if-no-files-found: error
+
+    - name: Upload release assets
+      if: github.event_name == 'release'
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          amd64/wireguard.exe
+          x86/wireguard.exe
+          arm64/wireguard.exe
+          amd64/wg.exe
+          x86/wg.exe
+          arm64/wg.exe

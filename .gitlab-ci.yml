@@ -1,0 +1,25 @@
+stages:
+  - build
+
+build-windows:
+  stage: build
+  image: ubuntu:latest
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends \
+      mingw-w64 \
+      gcc \
+      make \
+      curl \
+      bsdtar \
+      libarchive-tools \
+      imagemagick \
+      ca-certificates
+  script:
+    - make all
+  artifacts:
+    name: "wireguard-windows-executables"
+    paths:
+      - amd64/wireguard.exe
+      - x86/wireguard.exe
+      - arm64/wireguard.exe
+    expire_in: 30 days
