@@ -13,6 +13,7 @@ build-windows:
       bsdtar \
       libarchive-tools \
       imagemagick \
+      librsvg2-bin \
       ca-certificates
   script:
     - make all
